@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 export default function NotFound() {
   useEffect(() => {
-    document.title = "Page Not Found| Bridge To Genius";
-    document.description = "Page Doesn't Exists On Bridge To Genius.";
+    document.title = "Page Not Found| Bit Travellers";
+    document.description = "Page Doesn't Exists On Bit Travellers.";
   }, []);
   const router = useRouter();
   return (

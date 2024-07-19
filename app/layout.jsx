@@ -11,7 +11,7 @@ import BootstrapClient from "@/components/BootstrapClient";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Bit Travellers",
+  title: "Welcome To Bit Travellers",
   description:
     "Bit Travellers: Your ultimate travel companion, offering budget-friendly suggestions and seamless booking for flights, trains, and more—all at your fingertips.",
   manifest: "/manifest.webmanifest",
