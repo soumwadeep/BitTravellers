@@ -8,6 +8,10 @@ body {
   overflow-x: hidden !important;
   font-weight: 500;
 }
+.generateImg {
+  border-radius: 50% !important;
+  max-width: fit-content !important;
+}
 form,
 select,
 option,
@@ -140,4 +144,9 @@ a {
 }
 pre {
   width: 100%;
+}
+.menubg {
+  background: #f3f7f5;
+  max-width: fit-content;
+  text-align: center;
 }
