@@ -8,6 +8,16 @@ body {
   overflow-x: hidden !important;
   font-weight: 500;
 }
+form,
+select,
+option,
+input,
+textarea {
+  background: transparent !important;
+}
+label {
+  font-weight: bold !important;
+}
 h1,
 h2,
 h3,
@@ -119,4 +129,15 @@ a {
   100% {
     transform: perspective(1000px) rotateY(370deg);
   }
+}
+.namefont {
+  color: green !important;
+  font-weight: 900 !important;
+}
+.active {
+  color: orangered !important;
+  font-weight: 900 !important;
+}
+pre {
+  width: 100%;
 }
