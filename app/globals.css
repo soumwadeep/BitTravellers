@@ -8,9 +8,9 @@ body {
   overflow-x: hidden !important;
   font-weight: 500;
 }
-.generateImg {
+.profile-photo {
   border-radius: 50% !important;
-  max-width: fit-content !important;
+  max-width: 40px !important;
 }
 form,
 select,
@@ -62,6 +62,13 @@ a {
 .hero-img {
   max-width: 50vh;
   margin-top: 30px;
+}
+.gLogo {
+  width: 20px;
+}
+.company-name{
+  color: black;
+  font-weight: bolder;
 }
 @media only screen and (max-width: 600px) {
   .heading {

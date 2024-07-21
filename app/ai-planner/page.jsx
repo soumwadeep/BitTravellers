@@ -1,6 +1,5 @@
 "use client";
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import aiTravelImg from "@/img/aitravel.webp";
@@ -20,10 +19,6 @@ const AiPlanner = () => {
     document.description =
       "Discover the World Effortlessly with Bit Travellers' AI Planner!";
   }, []);
-
-  const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-  const genAI = new GoogleGenerativeAI(API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,7 +48,6 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
           <div className="outer">
             <div className="middle">
               <div className="inner">
-                <h1>AI Traveller</h1>
                 <form className="mt-3" onSubmit={handleSubmit}>
                   <div className="mb-3">
                     <label htmlFor="Destination" className="form-label">
