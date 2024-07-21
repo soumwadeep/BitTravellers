@@ -191,13 +191,12 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
             >
               <div dangerouslySetInnerHTML={{ __html: itinerary }} />
             </div>
-            <div className="row text-center">
-              <div className="col-6">
-                <button className="btn btn-warning mt-2" onClick={handleCopy}>
-                  <i className="bi bi-clipboard"></i> Copy
-                </button>
-              </div>
-            </div>
+            <button
+              className="btn btn-warning mt-2 text-center"
+              onClick={handleCopy}
+            >
+              <i className="bi bi-clipboard"></i> Copy
+            </button>
           </>
         )}
       </div>
