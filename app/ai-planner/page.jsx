@@ -15,6 +15,7 @@ const AiPlanner = () => {
   const [budget, setBudget] = useState("");
   const [itinerary, setItinerary] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [session, setSession] = useState("");
   const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   const genAI = new GoogleGenerativeAI(API_KEY);
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
@@ -54,6 +55,10 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
     }
   };
 
+  const handleSave = async (e) => {
+    console.log("Hi");
+  };
+
   const handleCopy = () => {
     const element = itineraryRef.current;
     const range = document.createRange();
@@ -68,6 +73,15 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
       "success"
     );
   };
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      setSession(localStorage.getItem("Session"));
+    }, 2000); // 2000 ms = 2 seconds
+
+    // Cleanup function to clear the interval when the component unmounts
+    return () => clearInterval(intervalId);
+  }, [session]);
 
   return (
     <div>
@@ -191,12 +205,31 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
             >
               <div dangerouslySetInnerHTML={{ __html: itinerary }} />
             </div>
-            <button
-              className="btn btn-warning mt-2 text-center"
-              onClick={handleCopy}
-            >
-              <i className="bi bi-clipboard"></i> Copy
-            </button>
+            <div className="row">
+              <div className="col-6">
+                <button
+                  className="btn btn-warning mt-2 text-center"
+                  onClick={handleCopy}
+                >
+                  <i className="bi bi-clipboard"></i> Copy
+                </button>
+              </div>
+              <div className="col-6">
+                {session === "Signed In" ? (
+                  <button
+                    className="btn btn-success mt-2 text-center"
+                    onClick={handleSave}
+                  >
+                    <i className="bi bi-clipboard"></i> Save
+                  </button>
+                ) : (
+                  <p className="text-danger lh-lg">
+                    Sign in to save your trip and get access to all the features
+                    of our platform.
+                  </p>
+                )}
+              </div>
+            </div>
           </>
         )}
       </div>

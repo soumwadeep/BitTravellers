@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/components/FirebaseConfig";
 import Swal from "sweetalert2";
+import { logOutUser } from "./FirebaseFunctions";
 
 const Navbar = () => {
   const [signInState, setSignInState] = useState(false);
@@ -28,8 +29,13 @@ const Navbar = () => {
         setUserEmail(user?.email);
         setUserPhoto(user?.photoURL);
         setSignInState(true);
+        // localStorage.setItem("Session", "Signed In");
       } else {
         console.log("User Not Signed In!");
+        localStorage.removeItem("Session");
+        localStorage.removeItem("UserName");
+        localStorage.removeItem("UserEmail");
+        localStorage.removeItem("UserPhoto");
       }
     });
   };
@@ -48,6 +54,10 @@ const Navbar = () => {
         setUserPhoto(user?.photoURL);
         setUserEmail(user?.email);
         setSignInState(true);
+        localStorage.setItem("Session", "Signed In");
+        localStorage.setItem("UserName", user?.displayName);
+        localStorage.setItem("UserEmail", user?.email);
+        localStorage.setItem("UserPhoto", user?.photoURL);
       })
       .catch((error) => {
         const errorMessage = error.message;
@@ -56,18 +66,24 @@ const Navbar = () => {
   };
 
   const handleSignOut = async () => {
-    signOut(auth)
-      .then(() => {
-        Swal.fire(
-          "You Have Been Signed Out!",
-          "Login Again To Get Your Searches.",
-          "success"
-        );
+    const result = await Swal.fire({
+      title: "Log Out?",
+      text: "Are you sure you want to log out?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, log me out!",
+    });
+
+    if (result.isConfirmed) {
+      const status = await logOutUser();
+      if (status.error) {
+        Swal.fire("Failed to log out!", "Please try again...", "error");
+      } else {
         window.location.replace("/");
-      })
-      .catch((error) => {
-        console.log("Sign Out Failed!", error);
-      });
+      }
+    }
   };
 
   useEffect(() => {
