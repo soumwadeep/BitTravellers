@@ -5,7 +5,6 @@ import { useState, useEffect, useRef } from "react";
 import aiTravelImg from "@/img/aitravel.webp";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import html2pdf from "html2pdf.js";
 import Swal from "sweetalert2";
 
 const AiPlanner = () => {
@@ -53,19 +52,6 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
     } finally {
       setGenerating(false);
     }
-  };
-
-  const handleDownloadPDF = () => {
-    const element = itineraryRef.current;
-    html2pdf()
-      .from(element)
-      .set({
-        margin: 1,
-        filename: "itinerary.pdf",
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
-      })
-      .save();
   };
 
   const handleCopy = () => {
@@ -209,14 +195,6 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
               <div className="col-6">
                 <button className="btn btn-warning mt-2" onClick={handleCopy}>
                   <i className="bi bi-clipboard"></i> Copy
-                </button>
-              </div>
-              <div className="col-6">
-                <button
-                  className="btn btn-primary mt-2"
-                  onClick={handleDownloadPDF}
-                >
-                  <i className="bi bi-cloud-arrow-down"></i> Download
                 </button>
               </div>
             </div>
