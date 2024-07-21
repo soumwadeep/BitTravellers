@@ -10,6 +10,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   onAuthStateChanged,
+  signOut,
 } from "firebase/auth";
 import { auth } from "@/components/FirebaseConfig";
 import Swal from "sweetalert2";
@@ -67,6 +68,7 @@ const Navbar = () => {
           "Login Again To Get Your Searches.",
           "success"
         );
+        window.location.reload();
       })
       .catch((error) => {
         console.log("SignOut Failed!", error);
