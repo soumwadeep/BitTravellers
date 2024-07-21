@@ -3,9 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import logo from "@/img/logo.webp";
 import gLogo from "@/img/glogo.webp";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+
 import {
   signInWithPopup,
   GoogleAuthProvider,
@@ -16,19 +15,15 @@ import { auth } from "@/components/FirebaseConfig";
 import Swal from "sweetalert2";
 
 const Navbar = () => {
-  const pathname = usePathname();
   const [signInState, setSignInState] = useState(false);
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userPhoto, setUserPhoto] = useState("");
-  const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-  const genAI = new GoogleGenerativeAI(API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
   const fetchUserSession = async () => {
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        console.log(user);
+        // console.log(user);
         setUserName(user?.displayName);
         setUserEmail(user?.email);
         setUserPhoto(user?.photoURL);
@@ -68,10 +63,10 @@ const Navbar = () => {
           "Login Again To Get Your Searches.",
           "success"
         );
-        window.location.reload();
+        window.location.replace("/");
       })
       .catch((error) => {
-        console.log("SignOut Failed!", error);
+        console.log("Sign Out Failed!", error);
       });
   };
 
@@ -97,24 +92,44 @@ const Navbar = () => {
         &nbsp;
         {signInState === true ? (
           <>
-            <li className="nav-item">
-              <Image
-                src={userPhoto}
-                alt={userName}
-                className="profile-photo"
-                width={500}
-                height={500}
-                priority
-              />
-              &nbsp;{userName}
-            </li>
-            <li className="nav-item">
-              <button
-                className="btn btn-outline-danger"
-                onClick={handleSignOut}
+            <li className="nav-item dropdown">
+              <span
+                className="dropdown-toggle"
+                data-bs-toggle="dropdown"
+                href="#"
+                role="button"
+                aria-expanded="false"
               >
-                Sign Out
-              </button>
+                <Image
+                  src={userPhoto}
+                  alt={userName}
+                  className="profile-photo"
+                  width={500}
+                  height={500}
+                />
+              </span>
+              <ul className="dropdown-menu">
+                <li>
+                  <span className="dropdown-item">Hi {userName}</span>
+                </li>
+                <li>
+                  <hr className="dropdown-divider" />
+                </li>
+                <li>
+                  <Link className="dropdown-item" href="/dashboard">
+                    Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    className="dropdown-item text-danger"
+                    href="#"
+                    onClick={handleSignOut}
+                  >
+                    <i className="bi bi-box-arrow-right"></i> Sign Out
+                  </button>
+                </li>
+              </ul>
             </li>
           </>
         ) : (

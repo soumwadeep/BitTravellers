@@ -1,9 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import aiTravelImg from "@/img/aitravel.webp";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import html2pdf from "html2pdf.js";
+import Swal from "sweetalert2";
 
 const AiPlanner = () => {
   const [destination, setDestination] = useState("");
@@ -13,6 +16,11 @@ const AiPlanner = () => {
   const [budget, setBudget] = useState("");
   const [itinerary, setItinerary] = useState("");
   const [generating, setGenerating] = useState(false);
+  const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  const genAI = new GoogleGenerativeAI(API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+  const itineraryRef = useRef();
 
   useEffect(() => {
     document.title = "AI Planner | Bit Travellers";
@@ -23,8 +31,9 @@ const AiPlanner = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGenerating(true);
+    window.scrollTo(0, document.body.scrollHeight);
     const prompt = `Create a detailed travel itinerary for a trip to ${destination} from ${boardingCity}, starting on ${startDate} and returning on ${returnDate}, with a budget of ${budget} USD. The itinerary should include:
-Flights: Information on the most cost-effective flights, including departure and return dates, airlines, and prices.
+    Best Travel Options: Information on the most cost-effective and comfortable travel options (flight, train, bus, car, etc.), including departure and return dates, airlines or transportation providers,timings and prices.
 Accommodation: Recommendations for budget-friendly hotels, hostels, or Airbnb options with prices and amenities listed.
 Transportation: Details on local transportation options like metros, trains, buses, and taxis, including schedules, costs, and tips for navigating.
 Tourist Attractions: A list of must-see tourist places, including entry fees, best times to visit, and any special tips.
@@ -33,12 +42,45 @@ Daily Itinerary: A day-by-day breakdown of activities, including time allocation
 Additional Tips: Any other relevant information such as local customs, weather considerations, packing tips, and safety advice.
 Ensure that the total cost remains within the specified budget and that the itinerary is realistic and enjoyable.
 Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`;
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    console.log(response);
-    const text = await response.text();
-    setItinerary(text);
-    setGenerating(false);
+
+    try {
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = await response.text();
+      setItinerary(text);
+    } catch (error) {
+      console.error("Error generating itinerary:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleDownloadPDF = () => {
+    const element = itineraryRef.current;
+    html2pdf()
+      .from(element)
+      .set({
+        margin: 1,
+        filename: "itinerary.pdf",
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+      })
+      .save();
+  };
+
+  const handleCopy = () => {
+    const element = itineraryRef.current;
+    const range = document.createRange();
+    range.selectNode(element);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand("copy");
+    window.getSelection().removeAllRanges();
+    Swal.fire(
+      "Copied!",
+      "Paste It Somewhere For Your Future Reference.",
+      "success"
+    );
   };
 
   return (
@@ -118,14 +160,11 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
                       <span className="input-group-text">.00</span>
                     </div>
                   </div>
-                  {/* <p className="lh-lg">
-                    Thanks for Your Patience! Now Just Click On the Generate
-                    Itinerary Button and Relax. Have a Cup of Coffee While I
-                    Generate Your Exclusive Full Itinerary, from the Best
-                    Flights to Book to Hotels and Tourist Places, Each and
-                    Everything within your Budget.
-                  </p> */}
-                  <button type="submit" className="btn btn-success">
+                  <button
+                    type="submit"
+                    className="btn btn-success"
+                    disabled={generating}
+                  >
                     {generating ? "Generating..." : "Generate Itinerary"}
                   </button>
                 </form>
@@ -133,7 +172,7 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
             </div>
           </div>
         </div>
-        <div className="col-md-6">
+        <div className="col-md-6 dont-show">
           <div className="outer">
             <div className="middle">
               <div className="inner">
@@ -159,9 +198,29 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
           ""
         )}
         {itinerary && (
-          <div className="mt-5 rounded shadow-lg p-5 lh-lg">
-            <div dangerouslySetInnerHTML={{ __html: itinerary }} />
-          </div>
+          <>
+            <div
+              className="mt-5 rounded shadow-lg p-5 lh-lg"
+              ref={itineraryRef}
+            >
+              <div dangerouslySetInnerHTML={{ __html: itinerary }} />
+            </div>
+            <div className="row text-center">
+              <div className="col-6">
+                <button className="btn btn-warning mt-2" onClick={handleCopy}>
+                  <i className="bi bi-clipboard"></i> Copy
+                </button>
+              </div>
+              <div className="col-6">
+                <button
+                  className="btn btn-primary mt-2"
+                  onClick={handleDownloadPDF}
+                >
+                  <i className="bi bi-cloud-arrow-down"></i> Download
+                </button>
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>

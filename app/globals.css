@@ -8,9 +8,19 @@ body {
   overflow-x: hidden !important;
   font-weight: 500;
 }
+.dropdown-menu {
+  background: radial-gradient(
+    circle at 10% 20%,
+    rgba(216, 241, 230, 0.46) 0.1%,
+    rgba(233, 226, 226, 0.28) 90.1%
+  );
+}
+.dropdown-item:hover {
+  background: none !important;
+}
 .profile-photo {
   border-radius: 50% !important;
-  max-width: 40px !important;
+  max-width: 42px !important;
 }
 form,
 select,
@@ -66,14 +76,17 @@ a {
 .gLogo {
   width: 20px;
 }
-.company-name{
+.company-name {
   color: black;
   font-weight: bolder;
 }
-@media only screen and (max-width: 600px) {
+@media only screen and (max-width: 500px) {
   .heading {
     font-size: 36px;
     margin-top: 10px;
+  }
+  .dont-show {
+    display: none !important;
   }
   .hero-img {
     margin-top: 10px;
