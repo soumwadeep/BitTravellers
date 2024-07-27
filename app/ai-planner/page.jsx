@@ -6,8 +6,11 @@ import aiTravelImg from "@/img/aitravel.webp";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import Swal from "sweetalert2";
+import { saveItinerary } from "@/components/FirebaseFunctions";
+import { useRouter } from "next/navigation";
 
 const AiPlanner = () => {
+  const router = useRouter();
   const [destination, setDestination] = useState("");
   const [boardingCity, setBoardingCity] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -16,6 +19,10 @@ const AiPlanner = () => {
   const [itinerary, setItinerary] = useState("");
   const [generating, setGenerating] = useState(false);
   const [session, setSession] = useState("");
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [userPhoto, setUserPhoto] = useState("");
+  const [addingUp, setAddingUp] = useState(false);
   const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   const genAI = new GoogleGenerativeAI(API_KEY);
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
@@ -56,7 +63,39 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
   };
 
   const handleSave = async (e) => {
-    console.log("Hi");
+    e.preventDefault();
+    setAddingUp(true);
+    try {
+      const response = await saveItinerary(
+        userName,
+        userEmail,
+        userPhoto,
+        destination,
+        boardingCity,
+        startDate,
+        returnDate,
+        budget,
+        itinerary
+      );
+      if (response.data) {
+        Swal.fire(
+          "Itinerary Added Successfully!",
+          "Taking You To Dashboard...",
+          "success"
+        );
+        router.push("/dashboard");
+      } else {
+        Swal.fire(
+          "We Were Unable To Add Itinerary!",
+          `${response.error}. Please Try Again...`,
+          "error"
+        );
+      }
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setAddingUp(false);
+    }
   };
 
   const handleCopy = () => {
@@ -82,6 +121,12 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
     // Cleanup function to clear the interval when the component unmounts
     return () => clearInterval(intervalId);
   }, [session]);
+
+  useEffect(() => {
+    setUserEmail(localStorage.getItem("UserEmail"));
+    setUserName(localStorage.getItem("UserName"));
+    setUserPhoto(localStorage.getItem("UserPhoto"));
+  }, []);
 
   return (
     <div>
@@ -219,8 +264,10 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
                   <button
                     className="btn btn-success mt-2 text-center"
                     onClick={handleSave}
+                    disabled={addingUp}
                   >
-                    <i className="bi bi-clipboard"></i> Save
+                    <i className="bi bi-cloud-arrow-down"></i>{" "}
+                    {addingUp ? "Saving..." : "Save"}
                   </button>
                 ) : (
                   <p className="text-danger lh-lg">

@@ -35,25 +35,33 @@ export const getAllItineraries = async () => {
 
 // Save Itinerary
 export const saveItinerary = async (
-  name,
-  mobileNo,
-  email,
-  subject,
-  message
+  userName,
+  userEmail,
+  userPhoto,
+  destination,
+  boardingCity,
+  startDate,
+  returnDate,
+  budget,
+  itinerary
 ) => {
   try {
-    const contactRef = await addDoc(collection(db, dbName, "Itineraries"), {
-      Name: name,
-      MobileNo: mobileNo,
-      Email: email,
-      Subject: subject,
-      Message: message,
-      SentAt: serverTimestamp(),
+    const contactRef = await addDoc(collection(db, "Itineraries"), {
+      UserName: userName,
+      UserEmail: userEmail,
+      UserPhoto: userPhoto,
+      Destination: destination,
+      BoardingCity: boardingCity,
+      StartDate: startDate,
+      ReturnDate: returnDate,
+      Budget: budget,
+      Itinerary: itinerary,
+      CreatedAt: serverTimestamp(),
     });
     // console.log("Document written with ID: ", contactRef.id);
     return { data: contactRef.id };
   } catch (e) {
-    console.log("Sending Message Failed!", e);
+    console.log("Sending Itineraries Failed!", e);
     return { error: e.message };
   }
 };
