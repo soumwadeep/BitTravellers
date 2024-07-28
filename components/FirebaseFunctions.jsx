@@ -42,6 +42,7 @@ export const saveItinerary = async (
   boardingCity,
   startDate,
   returnDate,
+  totalMembers,
   budget,
   itinerary
 ) => {
@@ -54,6 +55,7 @@ export const saveItinerary = async (
       BoardingCity: boardingCity,
       StartDate: startDate,
       ReturnDate: returnDate,
+      TotalMembers: totalMembers,
       Budget: budget,
       Itinerary: itinerary,
       CreatedAt: serverTimestamp(),
@@ -86,7 +88,7 @@ export const getItineraryById = async (iId) => {
 // Delete Itinerary
 export const deleteItinerary = async (iId) => {
   try {
-    const docRef = doc(db,"Itineraries", iId);
+    const docRef = doc(db, "Itineraries", iId);
     await deleteDoc(docRef);
     return { data: "Deleted Successfully" };
   } catch (e) {

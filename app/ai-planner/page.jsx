@@ -19,6 +19,7 @@ const AiPlanner = () => {
   const [budget, setBudget] = useState("");
   const [itinerary, setItinerary] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [totalMembers, setTotalMembers] = useState("");
   const [session, setSession] = useState("");
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -40,10 +41,10 @@ const AiPlanner = () => {
     e.preventDefault();
     setGenerating(true);
     window.scrollTo(0, document.body.scrollHeight);
-    const prompt = `Create a detailed travel itinerary for a trip to ${destination} from ${boardingCity}, starting on ${startDate} and returning on ${returnDate}, with a budget of ${budget} USD. The itinerary should include:
-    Best Travel Options: Information on the most cost-effective and comfortable travel options (flight, train, bus, car, etc.), including departure and return dates, airlines or transportation providers,timings and prices.
-Accommodation: Recommendations for budget-friendly hotels, hostels, or Airbnb options with prices and amenities listed.
-Transportation: Details on local transportation options like metros, trains, buses, and taxis, including schedules, costs, and tips for navigating.
+    const prompt = `Create a detailed travel itinerary for a trip to ${destination} from ${boardingCity}, starting on ${startDate} and returning on ${returnDate}, with a budget of ${budget} USD for ${totalMembers} travellers in total. The itinerary should include:
+    Best Travel Options: Information on the most cost-effective and comfortable travel lis (flight, train, bus, car, etc.), including departure and return dates, airlines or transportation providers,timings and prices.
+Accommodation: Recommendations for budget-friendly hotels, hostels, or Airbnb lis with prices and amenities listed.
+Transportation: Details on local transportation lis like metros, trains, buses, and taxis, including schedules, costs, and tips for navigating.
 Tourist Attractions: A list of must-see tourist places, including entry fees, best times to visit, and any special tips.
 Food: Suggestions for local foods to try, including popular restaurants, street food stalls, and specialty dishes, along with approximate prices.
 Daily Itinerary: A day-by-day breakdown of activities, including time allocations for each activity, travel time between locations, and any special considerations.
@@ -75,6 +76,7 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
         boardingCity,
         startDate,
         returnDate,
+        totalMembers,
         budget,
         itinerary
       );
@@ -186,6 +188,21 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
                       placeholder="Please Enter Your Expected Returning Date"
                       value={returnDate}
                       onChange={(e) => setReturnDate(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label htmlFor="Total Members" className="form-label">
+                      How Many Travellers Are Going Including You?
+                    </label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      placeholder="Please Enter Total No. Of Members Here"
+                      min={1}
+                      max={50}
+                      value={totalMembers}
+                      onChange={(e) => setTotalMembers(e.target.value)}
                       required
                     />
                   </div>

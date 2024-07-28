@@ -31,6 +31,10 @@ const Navbar = () => {
         setUserPhoto(user?.photoURL);
         setSignInState(true);
       } else if (!user && pathname.includes("dashboard")) {
+        localStorage.removeItem("Session");
+        localStorage.removeItem("UserName");
+        localStorage.removeItem("UserEmail");
+        localStorage.removeItem("UserPhoto");
         window.location.replace("/");
       } else {
         console.log("User Not Signed In!");
@@ -179,9 +183,6 @@ const Navbar = () => {
       <style jsx>{`
         .scrolled {
           background-color: #f2f8f5;
-           {
-            /* transition: background-color 0.3s ease; */
-          }
         }
       `}</style>
     </center>

@@ -1,4 +1,3 @@
-import DownloadApp from "@/components/DownloadApp";
 import GoToTop from "@/components/GoToTop";
 import ItineraryCard from "@/components/ItineraryCard";
 
@@ -14,7 +13,6 @@ const Dashboard = () => {
       <h1 className="text-center">My Dashboard</h1>
       <h2>Your Saved Itineraries</h2>
       <ItineraryCard />
-      <DownloadApp/>
       <GoToTop/>
     </div>
   );

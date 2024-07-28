@@ -108,7 +108,9 @@ const ItineraryCard = () => {
           <div className="card text-capitalize shadow rounded text-center lh-lg mb-3">
             <h5 className="card-header">Create A New Trip</h5>
             <div className="card-body">
-              <h5 className="card-title">Create Another Awesome Trip</h5>
+              <h4 className="card-title fst-italic">
+                "Create Another Awesome Trip"
+              </h4>
               <p className="card-text">
                 Start Creating Your Very Own New Exciting Trip By Just Clicking
                 The Button Below.
@@ -129,15 +131,18 @@ const ItineraryCard = () => {
           filteredItineraries.map((itinerary, index) => (
             <div className="col-md-4" key={index}>
               <div className="card text-capitalize shadow rounded text-center lh-lg mb-3">
-                <h5 className="card-header">Itinerary Id: {itinerary.id}</h5>
+                <h6 className="card-header">Itinerary Id: {itinerary.id}</h6>
                 <div className="card-body">
-                  <h5 className="card-title">
-                    Round Trip From {itinerary.BoardingCity} To{" "}
-                    {itinerary.Destination}
-                  </h5>
+                  <h4 className="card-title fst-italic">
+                    "Round Trip From {itinerary.BoardingCity} To{" "}
+                    {itinerary.Destination}"
+                  </h4>
                   <p className="card-text">
                     Journey Date: {formatDate(itinerary.StartDate)} to{" "}
                     {formatDate(itinerary.ReturnDate)}
+                    <br />
+                    No. Of Travellers:{" "}
+                    {itinerary.TotalMembers ? itinerary.TotalMembers : "1"}
                     <br />
                     Budget: ${itinerary.Budget}
                   </p>
