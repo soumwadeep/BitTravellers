@@ -237,7 +237,7 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
       <div className="row">
         {generating ? (
           <>
-            <h5 className="text-center">
+            <h5 className="text-center mt-2">
               Grab A Coffee! We're Crafting Your Perfect Itinerary...
             </h5>
             <LoadingSkeleton />

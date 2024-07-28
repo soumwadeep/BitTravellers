@@ -6,13 +6,15 @@ import GoBackButton from "@/components/GoBackButton";
 import GoToTop from "@/components/GoToTop";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Swal from "sweetalert2";
 
 const Itinerary = () => {
   const searchParams = useSearchParams();
   const iId = searchParams.get("id");
   const [itineraryInfo, setItineraryInfo] = useState(null);
   const [loading, setLoading] = useState(true);
+  const itineraryRef = useRef();
 
   const fetchItineraryData = async () => {
     try {
@@ -41,6 +43,21 @@ const Itinerary = () => {
     }
   }, [iId]);
 
+  const handleCopy = () => {
+    const element = itineraryRef.current;
+    const range = document.createRange();
+    range.selectNode(element);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand("copy");
+    window.getSelection().removeAllRanges();
+    Swal.fire(
+      "Copied!",
+      "Paste It Somewhere For Your Future Reference.",
+      "success"
+    );
+  };
+
   return (
     <div>
       <GoBackButton />
@@ -49,7 +66,14 @@ const Itinerary = () => {
       ) : itineraryInfo ? (
         <>
           <h1 className="text-center mt-3 mb-3">Itinerary Id: {iId}</h1>
-          <div dangerouslySetInnerHTML={{ __html: itineraryInfo }} />
+          <div className="lh-lg" ref={itineraryRef}>
+            <div dangerouslySetInnerHTML={{ __html: itineraryInfo }} />
+          </div>
+          <center>
+            <button className="btn btn-warning mt-1" onClick={handleCopy}>
+              <i className="bi bi-clipboard"></i> Copy
+            </button>
+          </center>
         </>
       ) : (
         <GlobalNoDataFound missingItem="Itinerary Data" />

@@ -21,23 +21,16 @@ const Navbar = () => {
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userPhoto, setUserPhoto] = useState("");
+  const [scrolled, setScrolled] = useState(false);
 
   const fetchUserSession = async () => {
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        // console.log(user);
         setUserName(user?.displayName);
         setUserEmail(user?.email);
         setUserPhoto(user?.photoURL);
         setSignInState(true);
-        // localStorage.setItem("Session", "Signed In");
       } else if (!user && pathname.includes("dashboard")) {
-        // console.log(pathname);
-        Swal.fire(
-          "You Are Not Logged In!",
-          "Please Login To Continue...",
-          "error"
-        );
         window.location.replace("/");
       } else {
         console.log("User Not Signed In!");
@@ -54,10 +47,8 @@ const Navbar = () => {
     const provider = new GoogleAuthProvider();
     signInWithPopup(auth, provider)
       .then((result) => {
-        // This gives you a Google Access Token. You can use it to access the Google API.
         const credential = GoogleAuthProvider.credentialFromResult(result);
         const token = credential.accessToken;
-        // The signed-in user info.
         const user = result.user;
         setUserName(user?.displayName);
         setUserPhoto(user?.photoURL);
@@ -97,11 +88,28 @@ const Navbar = () => {
 
   useEffect(() => {
     fetchUserSession();
+
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   return (
     <center>
-      <ul className="nav nav-pills nav-fill">
+      <ul
+        className={`nav nav-pills nav-fill fixed-top navmenu ${
+          scrolled ? "scrolled" : ""
+        }`}
+      >
         <li className="nav-item">
           <Link className="fs-4 company-name" href="/">
             <Image
@@ -136,7 +144,6 @@ const Navbar = () => {
               <ul className="dropdown-menu">
                 <li>
                   <span className="dropdown-item">Hi {userName}</span>
-                  {/* <span className="dropdown-item">({userEmail})</span> */}
                 </li>
                 <li>
                   <hr className="dropdown-divider" />
@@ -169,6 +176,14 @@ const Navbar = () => {
           </li>
         )}
       </ul>
+      <style jsx>{`
+        .scrolled {
+          background-color: #f2f8f5;
+           {
+            /* transition: background-color 0.3s ease; */
+          }
+        }
+      `}</style>
     </center>
   );
 };

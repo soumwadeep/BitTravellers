@@ -24,7 +24,7 @@ export default function RootLayout({ children }) {
         <main className="container">
           <Suspense fallback={<Loading />}>
             <Navbar />
-            {children}
+            <div className="mt-5">{children}</div>
           </Suspense>
           <Footer />
         </main>
