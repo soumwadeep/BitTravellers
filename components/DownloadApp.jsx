@@ -31,9 +31,14 @@ const DownloadApp = () => {
     }
   };
   return (
-    <button className="btn btn-success text-center m-2" onClick={handleInstall}>
-      <i className="bi bi-file-arrow-down-fill"></i> Download App
-    </button>
+    <center>
+      <button
+        className="btn btn-success text-center m-2"
+        onClick={handleInstall}
+      >
+        <i className="bi bi-download"></i> Download Our App
+      </button>
+    </center>
   );
 };
 

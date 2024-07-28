@@ -136,6 +136,7 @@ const Navbar = () => {
               <ul className="dropdown-menu">
                 <li>
                   <span className="dropdown-item">Hi {userName}</span>
+                  {/* <span className="dropdown-item">({userEmail})</span> */}
                 </li>
                 <li>
                   <hr className="dropdown-divider" />

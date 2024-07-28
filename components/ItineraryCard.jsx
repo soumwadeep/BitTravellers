@@ -14,6 +14,7 @@ const ItineraryCard = () => {
   const [filteredItineraries, setFilteredItineraries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [user, setUser] = useState("");
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -27,7 +28,10 @@ const ItineraryCard = () => {
   const fetchItineraries = async () => {
     const allItineraries = await getAllItineraries();
     if (allItineraries.data) {
-      const sortedItineraries = allItineraries.data.sort(
+      const userItineraries = allItineraries.data.filter(
+        (itinerary) => itinerary.UserEmail === user
+      );
+      const sortedItineraries = userItineraries.sort(
         (a, b) => b.CreatedAt.seconds - a.CreatedAt.seconds
       );
       setItineraries(sortedItineraries);
@@ -73,8 +77,9 @@ const ItineraryCard = () => {
   };
 
   useEffect(() => {
+    setUser(localStorage.getItem("UserEmail"));
     fetchItineraries();
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const lowerCaseQuery = searchQuery.toLowerCase();
