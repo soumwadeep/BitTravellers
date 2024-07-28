@@ -1,9 +1,13 @@
 "use client";
 
-import { getAllItineraries } from "@/components/FirebaseFunctions";
+import {
+  deleteItinerary,
+  getAllItineraries,
+} from "@/components/FirebaseFunctions";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
 
 const ItineraryCard = () => {
   const [itineraries, setItineraries] = useState([]);
@@ -34,6 +38,40 @@ const ItineraryCard = () => {
     setLoading(false);
   };
 
+  const handleDelete = async (id) => {
+    Swal.fire({
+      title: "Are You Sure?",
+      text: "You Won't Be Able To Revert This!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, Delete It!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        deleteItineraryCall(id);
+      }
+    });
+  };
+
+  const deleteItineraryCall = async (id) => {
+    const response = await deleteItinerary(id);
+    if (response.error) {
+      Swal.fire(
+        "Failed To Delete This Itinerary!",
+        "Please Try Again.",
+        "error"
+      );
+    } else {
+      Swal.fire(
+        "Itinerary Deleted Successfully!",
+        "Taking You Back.",
+        "success"
+      );
+      fetchItineraries();
+    }
+  };
+
   useEffect(() => {
     fetchItineraries();
   }, []);
@@ -60,62 +98,70 @@ const ItineraryCard = () => {
           onChange={(e) => setSearchQuery(e.target.value)}
         />
       </div>
-      {loading ? (
-        <LoadingSkeleton />
-      ) : filteredItineraries.length === 0 ? (
-        <p className="fw-semibold text-center text-danger">
-          No Itineraries Found.
-        </p>
-      ) : (
-        filteredItineraries.map(
-          (itinerary, index) =>
-            index % 2 === 0 && (
-              <div className="row" key={index}>
-                {filteredItineraries
-                  .slice(index, index + 2)
-                  .map((itinerary, idx) => (
-                    <div className="col-md-4" key={idx}>
-                      <div className="card text-capitalize shadow rounded text-center lh-lg">
-                        <h5 className="card-header">
-                          Itinerary Id: {itinerary.id}
-                        </h5>
-                        <div className="card-body">
-                          <h5 className="card-title">
-                            Round Trip From {itinerary.BoardingCity} To{" "}
-                            {itinerary.Destination}
-                          </h5>
-                          <p className="card-text">
-                            Journey Date: {formatDate(itinerary.StartDate)} to{" "}
-                            {formatDate(itinerary.ReturnDate)}
-                            <br />
-                            Budget: ${itinerary.Budget}
-                          </p>
-                          <Link
-                            href={`/dashboard/itinerary?id=${itinerary.id}`}
-                            className="btn btn-primary mb-2"
-                          >
-                            <i className="bi bi-file-earmark-richtext-fill"></i>{" "}
-                            View
-                          </Link>
-                          &nbsp;
-                          <Link
-                            href={`/dashboard/planning?id=${itinerary.id}`}
-                            className="btn btn-success mb-2"
-                          >
-                            <i className="bi bi-chevron-double-right"></i> Plan
-                          </Link>
-                          &nbsp;
-                          <Link href="/" className="btn btn-danger mb-2">
-                            <i className="bi bi-trash-fill"></i> Delete
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+      <div className="row">
+        <div className="col-md-4">
+          <div className="card text-capitalize shadow rounded text-center lh-lg mb-3">
+            <h5 className="card-header">Create A New Trip</h5>
+            <div className="card-body">
+              <h5 className="card-title">Create Another Awesome Trip</h5>
+              <p className="card-text">
+                Start Creating Your Very Own New Exciting Trip By Just Clicking
+                The Button Below.
+              </p>
+              <Link href="/ai-planner" className="btn btn-warning">
+                <i className="bi bi-plus-circle-fill"></i> Create
+              </Link>
+            </div>
+          </div>
+        </div>
+        {loading ? (
+          <LoadingSkeleton />
+        ) : filteredItineraries.length === 0 ? (
+          <p className="fw-semibold text-center text-danger">
+            No Itineraries Found With This Keyword.Please Try To Create One.
+          </p>
+        ) : (
+          filteredItineraries.map((itinerary, index) => (
+            <div className="col-md-4" key={index}>
+              <div className="card text-capitalize shadow rounded text-center lh-lg mb-3">
+                <h5 className="card-header">Itinerary Id: {itinerary.id}</h5>
+                <div className="card-body">
+                  <h5 className="card-title">
+                    Round Trip From {itinerary.BoardingCity} To{" "}
+                    {itinerary.Destination}
+                  </h5>
+                  <p className="card-text">
+                    Journey Date: {formatDate(itinerary.StartDate)} to{" "}
+                    {formatDate(itinerary.ReturnDate)}
+                    <br />
+                    Budget: ${itinerary.Budget}
+                  </p>
+                  <Link
+                    href={`/dashboard/itinerary?id=${itinerary.id}`}
+                    className="btn btn-primary mb-2"
+                  >
+                    <i className="bi bi-file-earmark-richtext-fill"></i> View
+                  </Link>
+                  &nbsp;
+                  <Link
+                    href={`/dashboard/planning?id=${itinerary.id}`}
+                    className="btn btn-success mb-2"
+                  >
+                    <i className="bi bi-chevron-double-right"></i> Plan
+                  </Link>
+                  &nbsp;
+                  <button
+                    className="btn btn-danger mb-2"
+                    onClick={() => handleDelete(itinerary.id)}
+                  >
+                    <i className="bi bi-trash-fill"></i> Delete
+                  </button>
+                </div>
               </div>
-            )
-        )
-      )}
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 };

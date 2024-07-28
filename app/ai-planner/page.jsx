@@ -8,6 +8,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import Swal from "sweetalert2";
 import { saveItinerary } from "@/components/FirebaseFunctions";
 import { useRouter } from "next/navigation";
+import GoToTop from "@/components/GoToTop";
 
 const AiPlanner = () => {
   const router = useRouter();
@@ -252,36 +253,39 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
             >
               <div dangerouslySetInnerHTML={{ __html: itinerary }} />
             </div>
-            <div className="row">
-              <div className="col-6">
-                <button
-                  className="btn btn-warning mt-2 text-center"
-                  onClick={handleCopy}
-                >
-                  <i className="bi bi-clipboard"></i> Copy
-                </button>
-              </div>
-              <div className="col-6">
-                {session === "Signed In" ? (
+            <center>
+              <div className="row">
+                <div className="col-md-6">
                   <button
-                    className="btn btn-success mt-2 text-center"
-                    onClick={handleSave}
-                    disabled={addingUp}
+                    className="btn btn-warning mt-2 text-center"
+                    onClick={handleCopy}
                   >
-                    <i className="bi bi-cloud-arrow-down"></i>{" "}
-                    {addingUp ? "Saving..." : "Save"}
+                    <i className="bi bi-clipboard"></i> Copy
                   </button>
-                ) : (
-                  <p className="text-danger lh-lg">
-                    Sign in to save your trip and get access to all the features
-                    of our platform.
-                  </p>
-                )}
+                </div>
+                <div className="col-md-6">
+                  {session === "Signed In" ? (
+                    <button
+                      className="btn btn-success mt-2 text-center"
+                      onClick={handleSave}
+                      disabled={addingUp}
+                    >
+                      <i className="bi bi-cloud-arrow-down"></i>{" "}
+                      {addingUp ? "Saving..." : "Save"}
+                    </button>
+                  ) : (
+                    <p className="text-danger lh-lg">
+                      Sign in to save your trip and get access to all the
+                      features of our platform.
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            </center>
           </>
         )}
       </div>
+      <GoToTop />
     </div>
   );
 };

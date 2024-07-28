@@ -84,13 +84,13 @@ export const getItineraryById = async (iId) => {
 };
 
 // Delete Itinerary
-export const deleteItinerary = async (noteId) => {
+export const deleteItinerary = async (iId) => {
   try {
-    const docRef = doc(db, dbName, "Notes", "NoteDatas", noteId);
+    const docRef = doc(db,"Itineraries", iId);
     await deleteDoc(docRef);
     return { data: "Deleted Successfully" };
   } catch (e) {
-    console.error("Error Getting Required Note", e);
+    console.error("Error Getting Required Itinerary", e);
     return { error: e.message };
   }
 };
