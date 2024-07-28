@@ -17,7 +17,7 @@ import { deleteObject, ref } from "firebase/storage";
 // Get All Itineries
 export const getAllItineraries = async () => {
   try {
-    const q = collection(db, dbName, "Itineraries");
+    const q = collection(db, "Itineraries");
     const querySnapshot = await getDocs(q);
     const itineraryResponses = [];
     querySnapshot.forEach((doc) => {
@@ -69,16 +69,16 @@ export const saveItinerary = async (
 // Get Itinerary By Its Id
 export const getItineraryById = async (iId) => {
   try {
-    const institutionRef = doc(db, "Institutions", iId);
-    const institutionSnap = await getDoc(institutionRef);
-    if (institutionSnap.exists()) {
+    const itineraryRef = doc(db, "Itineraries", iId);
+    const itinerarySnap = await getDoc(itineraryRef);
+    if (itinerarySnap.exists()) {
       // console.log("Document data:", docSnap.data());
     } else {
-      console.log("No Such Institute Found!");
+      console.log("No Such Itinerary Found!");
     }
-    return { data: institutionSnap.data() };
+    return { data: itinerarySnap.data() };
   } catch (e) {
-    console.error("Error Getting Required Institute", e);
+    console.error("Error Getting Required Itinerary", e);
     return { error: e.message };
   }
 };

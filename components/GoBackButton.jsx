@@ -5,7 +5,7 @@ const GoBackButton = () => {
 
   return (
     <button
-      className="backbtn btn btn-danger shadow-sm mb-2 btn-lg"
+      className="btn btn-danger shadow-lg backbtn mt-5"
       onClick={() => router.back()}
     >
       <i className="bi bi-arrow-left-circle-fill"></i>
