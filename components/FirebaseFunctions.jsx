@@ -44,6 +44,7 @@ export const saveItinerary = async (
   returnDate,
   totalMembers,
   budget,
+  remarks,
   itinerary
 ) => {
   try {
@@ -57,6 +58,7 @@ export const saveItinerary = async (
       ReturnDate: returnDate,
       TotalMembers: totalMembers,
       Budget: budget,
+      Remarks: remarks,
       Itinerary: itinerary,
       CreatedAt: serverTimestamp(),
     });
@@ -117,6 +119,41 @@ export const editItinerary = async (reason, msg, userEmail, aId) => {
     return { data: `Class Announcement Updated Successfully!` };
   } catch (e) {
     console.log("Error Updating Class Announcement", e);
+    return { error: e.message };
+  }
+};
+
+// Save Planning
+export const savePlanning = async (
+  userName,
+  userEmail,
+  userPhoto,
+  destination,
+  boardingCity,
+  startDate,
+  returnDate,
+  totalMembers,
+  budget,
+  itinerary
+) => {
+  try {
+    const contactRef = await addDoc(collection(db, "Planning"), {
+      UserName: userName,
+      UserEmail: userEmail,
+      UserPhoto: userPhoto,
+      Destination: destination,
+      BoardingCity: boardingCity,
+      StartDate: startDate,
+      ReturnDate: returnDate,
+      TotalMembers: totalMembers,
+      Budget: budget,
+      Itinerary: itinerary,
+      CreatedAt: serverTimestamp(),
+    });
+    // console.log("Document written with ID: ", contactRef.id);
+    return { data: contactRef.id };
+  } catch (e) {
+    console.log("Sending Planning Failed!", e);
     return { error: e.message };
   }
 };

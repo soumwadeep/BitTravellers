@@ -20,6 +20,7 @@ const AiPlanner = () => {
   const [itinerary, setItinerary] = useState("");
   const [generating, setGenerating] = useState(false);
   const [totalMembers, setTotalMembers] = useState("");
+  const [remarks, setRemarks] = useState("");
   const [session, setSession] = useState("");
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -41,9 +42,13 @@ const AiPlanner = () => {
     e.preventDefault();
     setGenerating(true);
     window.scrollTo(0, document.body.scrollHeight);
-    const prompt = `Create a detailed travel itinerary for a trip to ${destination} from ${boardingCity}, starting on ${startDate} and returning on ${returnDate}, with a budget of ${budget} USD for ${totalMembers} travellers in total. The itinerary should include:
+    const prompt = `Create a detailed travel itinerary for a trip to ${destination} from ${boardingCity}, starting on ${startDate} and returning on ${returnDate}, with a budget of ${budget} USD for ${totalMembers} travellers in total. ${
+      remarks
+        ? "Follow this remark for generating better results: " + remarks
+        : ""
+    } The itinerary should include:
     Best Travel Options: Information on the most cost-effective and comfortable travel lis (flight, train, bus, car, etc.), including departure and return dates, airlines or transportation providers,timings and prices.
-Accommodation: Recommendations for budget-friendly hotels, hostels, or Airbnb lis with prices and amenities listed.
+Accommodation: Recommendations for affordable and comfortable hotels, hostels, or Airbnb with their prices and amenities listed.
 Transportation: Details on local transportation lis like metros, trains, buses, and taxis, including schedules, costs, and tips for navigating.
 Tourist Attractions: A list of must-see tourist places, including entry fees, best times to visit, and any special tips.
 Food: Suggestions for local foods to try, including popular restaurants, street food stalls, and specialty dishes, along with approximate prices.
@@ -78,6 +83,7 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
         returnDate,
         totalMembers,
         budget,
+        remarks,
         itinerary
       );
       if (response.data) {
@@ -192,13 +198,13 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
                     />
                   </div>
                   <div className="mb-3">
-                    <label htmlFor="Total Members" className="form-label">
+                    <label htmlFor="Total Travellers" className="form-label">
                       How Many Travellers Are Going Including You?
                     </label>
                     <input
                       type="number"
                       className="form-control"
-                      placeholder="Please Enter Total No. Of Members Here"
+                      placeholder="Please Enter Total No. Of Travellers Here"
                       min={1}
                       max={50}
                       value={totalMembers}
@@ -222,6 +228,20 @@ Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`
                       />
                       <span className="input-group-text">.00</span>
                     </div>
+                  </div>
+                  <div className="mb-3">
+                    <label htmlFor="Remarks" className="form-label">
+                      Any Remarks
+                    </label>
+                    <textarea
+                      type="text"
+                      className="form-control"
+                      aria-label="remarks"
+                      placeholder="Include Some 5 Star Hotels."
+                      value={remarks}
+                      onChange={(e) => setRemarks(e.target.value)}
+                      required
+                    />
                   </div>
                   <button
                     type="submit"

@@ -10,6 +10,12 @@ import { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 
 const Itinerary = () => {
+  useEffect(() => {
+    document.title = "Itineraries | Bit Travellers";
+    document.description =
+      "See Your Awesome Itineraries And Plan Ahead With Our Best Guided Procedure!";
+  }, []);
+
   const searchParams = useSearchParams();
   const iId = searchParams.get("id");
   const [itineraryInfo, setItineraryInfo] = useState(null);
@@ -65,7 +71,7 @@ const Itinerary = () => {
         <LoadingSkeleton />
       ) : itineraryInfo ? (
         <>
-          <h1 className="text-center mt-3 mb-3">Itinerary Id: {iId}</h1>
+          <h1 className="text-center mt-3 mb-3">Itinerary Details</h1>
           <div className="lh-lg" ref={itineraryRef}>
             <div dangerouslySetInnerHTML={{ __html: itineraryInfo }} />
           </div>

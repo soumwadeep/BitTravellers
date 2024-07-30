@@ -106,16 +106,18 @@ const ItineraryCard = () => {
       <div className="row">
         <div className="col-md-4">
           <div className="card text-capitalize shadow rounded text-center lh-lg mb-3">
-            <h5 className="card-header">Create A New Trip</h5>
+            <h5 className="card-header text-danger-emphasis">
+              Create A New Trip
+            </h5>
             <div className="card-body">
-              <h4 className="card-title fst-italic">
+              <h4 className="card-title text-success fst-italic">
                 "Create Another Awesome Trip"
               </h4>
               <p className="card-text">
                 Start Creating Your Very Own New Exciting Trip By Just Clicking
                 The Button Below.
               </p>
-              <Link href="/ai-planner" className="btn btn-warning">
+              <Link href="/ai-planner" className="btn btn-success">
                 <i className="bi bi-plus-circle-fill"></i> Create
               </Link>
             </div>
@@ -131,20 +133,30 @@ const ItineraryCard = () => {
           filteredItineraries.map((itinerary, index) => (
             <div className="col-md-4" key={index}>
               <div className="card text-capitalize shadow rounded text-center lh-lg mb-3">
-                <h6 className="card-header">Itinerary Id: {itinerary.id}</h6>
+                <h6 className="card-header text-danger-emphasis">
+                  Itinerary Id: {itinerary.id}
+                </h6>
                 <div className="card-body">
-                  <h4 className="card-title fst-italic">
+                  <h4 className="card-title text-success fst-italic">
                     "Round Trip From {itinerary.BoardingCity} To{" "}
                     {itinerary.Destination}"
                   </h4>
                   <p className="card-text">
-                    Journey Date: {formatDate(itinerary.StartDate)} to{" "}
+                    <span className="text-primary-emphasis">Journey Date:</span>{" "}
+                    {formatDate(itinerary.StartDate)} to{" "}
                     {formatDate(itinerary.ReturnDate)}
                     <br />
-                    No. Of Travellers:{" "}
+                    <span className="text-primary-emphasis">
+                      No. Of Travellers:{" "}
+                    </span>
                     {itinerary.TotalMembers ? itinerary.TotalMembers : "1"}
                     <br />
-                    Budget: ${itinerary.Budget}
+                    <span className="text-primary-emphasis">Budget:</span> $
+                    {itinerary.Budget}
+                    <br />
+                    <span className="text-primary-emphasis">Remarks: </span>
+                    {itinerary.Remarks ? itinerary.Remarks : "NA"}
+                    <br />
                   </p>
                   <Link
                     href={`/dashboard/itinerary?id=${itinerary.id}`}
