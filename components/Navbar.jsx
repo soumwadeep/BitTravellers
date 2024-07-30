@@ -94,7 +94,7 @@ const Navbar = () => {
     fetchUserSession();
 
     const handleScroll = () => {
-      if (window.scrollY > 50) {
+      if (window.scrollY > 15) {
         setScrolled(true);
       } else {
         setScrolled(false);

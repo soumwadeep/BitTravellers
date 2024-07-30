@@ -395,7 +395,7 @@ const Planning = () => {
           <div className="outer">
             <div className="middle">
               <div className="inner">
-                <Image src={planImg} alt="plan" id="animateimg" />
+                <Image src={planImg} alt="plan" id="animateimg" placeholder="blur"/>
               </div>
             </div>
           </div>
