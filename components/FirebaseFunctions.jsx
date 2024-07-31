@@ -142,7 +142,7 @@ export const savePlanning = async (
   userEmail
 ) => {
   try {
-    const contactRef = await addDoc(collection(db, "Planning"), {
+    const contactRef = await addDoc(collection(db, "Plannings"), {
       GovtDocs: govtDocs,
       Tickets: tickets,
       TransportType: transportType,
@@ -164,6 +164,25 @@ export const savePlanning = async (
     return { data: contactRef.id };
   } catch (e) {
     console.log("Sending Planning Failed!", e);
+    return { error: e.message };
+  }
+};
+
+// Get All Itineries
+export const getAllPlannings = async () => {
+  try {
+    const q = collection(db, "Plannings");
+    const querySnapshot = await getDocs(q);
+    const planningResponses = [];
+    querySnapshot.forEach((doc) => {
+      planningResponses.push({
+        id: doc.id,
+        ...doc.data(),
+      });
+    });
+    return { data: planningResponses };
+  } catch (e) {
+    console.error("Error Getting All Planning Responses", e);
     return { error: e.message };
   }
 };

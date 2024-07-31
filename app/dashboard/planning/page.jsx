@@ -4,10 +4,11 @@ import Image from "next/image";
 import planImg from "@/img/plan.webp";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { savePlanning } from "@/components/FirebaseFunctions";
+import { getAllPlannings, savePlanning } from "@/components/FirebaseFunctions";
 import GoBackButton from "@/components/GoBackButton";
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const Planning = () => {
   useEffect(() => {
@@ -21,9 +22,8 @@ const Planning = () => {
   const router = useRouter();
   const [addingUp, setAddingUp] = useState(false);
   const [user, setUser] = useState("");
-
   const [step, setStep] = useState(1);
-
+  const [analysis, setAnalysis] = useState([]);
   const [formData, setFormData] = useState({
     govtDocs: "",
     tickets: "",
@@ -39,8 +39,25 @@ const Planning = () => {
     specialNeeds: "",
     localInfo: "",
   });
-
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(true);
+
+  const fetchPlannings = async () => {
+    const allPlannings = await getAllPlannings();
+    if (allPlannings.data) {
+      const userPlannings = allPlannings.data.filter(
+        (planning) => planning.ItineraryId === iId
+      );
+      const sortedPlannings = userPlannings.sort(
+        (a, b) => b.CreatedAt.seconds - a.CreatedAt.seconds
+      );
+      // console.log(sortedPlannings);
+      setAnalysis(sortedPlannings);
+    } else {
+      console.log("Failed to fetch plannings.");
+    }
+    setLoading(false);
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -89,6 +106,7 @@ const Planning = () => {
   };
 
   useEffect(() => {
+    fetchPlannings();
     setUser(localStorage.getItem("UserEmail"));
   }, [user, iId]);
 
@@ -451,45 +469,58 @@ const Planning = () => {
           </div>
         </div>
       </div>
-      <div className="row">
-        <h3 className="text-center mt-3">
-          Let's Start With Some Questions For Best Analysis.
-        </h3>
-        <h5 className="text-center mb-3">
-          (Fear Not! It Will Be Finished Within 2 Minutes).
-        </h5>
-        <form className="row" onSubmit={handleSubmit}>
-          {renderStep()}
-          <center>
-            {step > 1 && (
-              <button
-                type="button"
-                className="col-md-4 me-2 mb-2 btn btn-warning"
-                onClick={handleBack}
-              >
-                Back
-              </button>
-            )}
-            {step < 2 ? (
-              <button
-                type="button"
-                className="col-md-4 me-2 mb-2 btn btn-success"
-                onClick={handleNext}
-              >
-                Next
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="col-md-4 me-2 mb-2 btn btn-success"
-                disabled={addingUp}
-              >
-                {addingUp ? "Saving..." : "Save and Continue"}
-              </button>
-            )}
-          </center>
-        </form>
-      </div>
+      {analysis.length > 0 ? (
+        <center>
+          <h3 className="mt-3">Thanks For Completing Our Questions.</h3>
+          <h5>Your Analysis Report Is Ready.</h5>
+          <Link
+            href={`/dashboard/planning/analysis?iId=${iId}`}
+            className="btn btn-info rounded shadow-lg fw-bold"
+          >
+            Click Here To Visit
+          </Link>
+        </center>
+      ) : (
+        <div className="row">
+          <h3 className="text-center mt-3">
+            Let's Start With Some Questions For Best Analysis.
+          </h3>
+          <h5 className="text-center mb-3">
+            (Fear Not! It Will Be Finished Within 2 Minutes).
+          </h5>
+          <form className="row" onSubmit={handleSubmit}>
+            {renderStep()}
+            <center>
+              {step > 1 && (
+                <button
+                  type="button"
+                  className="col-md-4 me-2 mb-2 btn btn-warning"
+                  onClick={handleBack}
+                >
+                  Back
+                </button>
+              )}
+              {step < 2 ? (
+                <button
+                  type="button"
+                  className="col-md-4 me-2 mb-2 btn btn-success"
+                  onClick={handleNext}
+                >
+                  Next
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="col-md-4 me-2 mb-2 btn btn-success"
+                  disabled={addingUp}
+                >
+                  {addingUp ? "Saving..." : "Save and Continue"}
+                </button>
+              )}
+            </center>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

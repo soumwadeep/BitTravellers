@@ -1,4 +1,5 @@
-body,.card {
+body,
+.card {
   background: radial-gradient(
     circle at 10% 20%,
     rgba(216, 241, 230, 0.46) 0.1%,
@@ -88,6 +89,9 @@ a {
   font-weight: bolder;
 }
 @media only screen and (max-width: 500px) {
+  h1 {
+    text-align: center;
+  }
   .heading {
     font-size: 36px;
     margin-top: 10px;
@@ -186,7 +190,7 @@ pre {
   right: 0;
   bottom: 0;
 }
-.backbtn{
+.backbtn {
   position: fixed;
   margin: 10px;
   top: 0;
