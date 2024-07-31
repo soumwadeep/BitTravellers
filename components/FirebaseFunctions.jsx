@@ -125,29 +125,39 @@ export const editItinerary = async (reason, msg, userEmail, aId) => {
 
 // Save Planning
 export const savePlanning = async (
-  userName,
-  userEmail,
-  userPhoto,
-  destination,
-  boardingCity,
-  startDate,
-  returnDate,
-  totalMembers,
+  govtDocs,
+  tickets,
+  transportType,
+  accommodation,
+  insurance,
+  healthPrecautions,
+  packingList,
+  localTransport,
+  dailyActivities,
+  diningReservations,
   budget,
-  itinerary
+  specialNeeds,
+  localInfo,
+  iId,
+  userEmail
 ) => {
   try {
     const contactRef = await addDoc(collection(db, "Planning"), {
-      UserName: userName,
-      UserEmail: userEmail,
-      UserPhoto: userPhoto,
-      Destination: destination,
-      BoardingCity: boardingCity,
-      StartDate: startDate,
-      ReturnDate: returnDate,
-      TotalMembers: totalMembers,
+      GovtDocs: govtDocs,
+      Tickets: tickets,
+      TransportType: transportType,
+      Accommodation: accommodation,
+      Insurance: insurance,
+      HealthPrecautions: healthPrecautions,
+      PackingList: packingList,
+      LocalTransport: localTransport,
+      DailyActivities: dailyActivities,
+      DiningReservations: diningReservations,
       Budget: budget,
-      Itinerary: itinerary,
+      SpecialNeeds: specialNeeds,
+      LocalInfo: localInfo,
+      ItineraryId: iId,
+      UserEmail: userEmail,
       CreatedAt: serverTimestamp(),
     });
     // console.log("Document written with ID: ", contactRef.id);

@@ -4,6 +4,10 @@ import Image from "next/image";
 import planImg from "@/img/plan.webp";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { savePlanning } from "@/components/FirebaseFunctions";
+import GoBackButton from "@/components/GoBackButton";
+import Swal from "sweetalert2";
+import { useRouter } from "next/navigation";
 
 const Planning = () => {
   useEffect(() => {
@@ -14,6 +18,9 @@ const Planning = () => {
 
   const searchParams = useSearchParams();
   const iId = searchParams.get("id");
+  const router = useRouter();
+  const [addingUp, setAddingUp] = useState(false);
+  const [user, setUser] = useState("");
 
   const [step, setStep] = useState(1);
 
@@ -39,11 +46,51 @@ const Planning = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle form submission logic here
-    console.log(formData);
+    setAddingUp(true);
+    try {
+      const response = await savePlanning(
+        formData.govtDocs,
+        formData.tickets,
+        formData.transportType,
+        formData.accommodation,
+        formData.insurance,
+        formData.healthPrecautions,
+        formData.packingList,
+        formData.localTransport,
+        formData.dailyActivities,
+        formData.diningReservations,
+        formData.budget,
+        formData.specialNeeds,
+        formData.localInfo,
+        iId,
+        user
+      );
+      if (response.data) {
+        Swal.fire(
+          "We Are Analysing Your Answers...",
+          "Taking You To Analysis Report Section!",
+          "success"
+        );
+        router.push(`/dashboard/planning/analysis?iId=${iId}`);
+      } else {
+        Swal.fire(
+          "We Were Unable To Analyse!",
+          `${response.error}. Please Try Again...`,
+          "error"
+        );
+      }
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setAddingUp(false);
+    }
   };
+
+  useEffect(() => {
+    setUser(localStorage.getItem("UserEmail"));
+  }, [user, iId]);
 
   const validateStep = () => {
     let stepErrors = {};
@@ -310,7 +357,7 @@ const Planning = () => {
 
           <div className="col-md-6 mb-3">
             <label className="form-label">
-              What is your budget for this trip?
+              What is your current budget for this trip?(In USD)
             </label>
             <input
               type="number"
@@ -374,6 +421,7 @@ const Planning = () => {
 
   return (
     <div>
+      <GoBackButton />
       <div className="row">
         <div className="col-md-6">
           <div className="outer">
@@ -384,9 +432,6 @@ const Planning = () => {
                   Start planning ahead with our best guided procedure! We will
                   make sure to give you the best and hassle-free experience.
                 </p>
-                <p className="text-danger">
-                  This Feature Is Currently Under Development.
-                </p>
               </div>
             </div>
           </div>
@@ -395,7 +440,12 @@ const Planning = () => {
           <div className="outer">
             <div className="middle">
               <div className="inner">
-                <Image src={planImg} alt="plan" id="animateimg" placeholder="blur"/>
+                <Image
+                  src={planImg}
+                  alt="plan"
+                  id="animateimg"
+                  placeholder="blur"
+                />
               </div>
             </div>
           </div>
@@ -406,7 +456,7 @@ const Planning = () => {
           Let's Start With Some Questions For Best Analysis.
         </h3>
         <h5 className="text-center mb-3">
-          (Fear Not! It Will Be Finished Within 5 Minutes).
+          (Fear Not! It Will Be Finished Within 2 Minutes).
         </h5>
         <form className="row" onSubmit={handleSubmit}>
           {renderStep()}
@@ -432,8 +482,9 @@ const Planning = () => {
               <button
                 type="submit"
                 className="col-md-4 me-2 mb-2 btn btn-success"
+                disabled={addingUp}
               >
-                Save and Continue
+                {addingUp ? "Saving..." : "Save and Continue"}
               </button>
             )}
           </center>
