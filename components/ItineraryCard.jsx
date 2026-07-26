@@ -165,13 +165,13 @@ const ItineraryCard = () => {
                     <i className="bi bi-file-earmark-richtext-fill"></i> View
                   </Link>
                   &nbsp;
-                  <Link
+                  {/* <Link
                     href={`/dashboard/planning?id=${itinerary.id}`}
                     className="btn btn-success mb-2"
                   >
                     <i className="bi bi-chevron-double-right"></i> Plan
                   </Link>
-                  &nbsp;
+                  &nbsp; */}
                   <button
                     className="btn btn-danger mb-2"
                     onClick={() => handleDelete(itinerary.id)}

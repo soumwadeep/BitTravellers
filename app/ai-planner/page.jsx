@@ -8,7 +8,6 @@ import Swal from "sweetalert2";
 import { saveItinerary } from "@/components/FirebaseFunctions";
 import { useRouter } from "next/navigation";
 import GoToTop from "@/components/GoToTop";
-import { GoogleGenAI } from "@google/genai";
 
 const AiPlanner = () => {
   const router = useRouter();
@@ -26,14 +25,50 @@ const AiPlanner = () => {
   const [userEmail, setUserEmail] = useState("");
   const [userPhoto, setUserPhoto] = useState("");
   const [addingUp, setAddingUp] = useState(false);
+  const [progress, setProgress] = useState(5);
 
-  const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  useEffect(() => {
+    if (!generating) {
+      setProgress(5);
+      return;
+    }
 
-  // Initialize Gemini API
-  const ai = new GoogleGenAI({
-    apiKey: API_KEY,
-  });
+    const interval = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 95) return p;
+        return p + Math.random() * 6;
+      });
+    }, 1500);
 
+    return () => clearInterval(interval);
+  }, [generating]);
+  const loadingMessages = [
+    "🌍 Understanding your travel preferences...",
+    "📅 Designing the perfect day-by-day itinerary...",
+    "✈️ Looking for the best transportation options...",
+    "🏨 Searching highly rated hotels...",
+    "🍽 Finding amazing restaurants and local cuisine...",
+    "📍 Discovering must-visit attractions...",
+    "📸 Adding hidden gems loved by locals...",
+    "💰 Calculating estimated travel expenses...",
+    "🧳 Optimizing your itinerary for time and budget...",
+    "🚖 Planning local transportation...",
+    "🎉 Adding travel tips and recommendations...",
+    "✨ Final quality check before delivering your itinerary...",
+  ];
+  const travelTips = [
+    "💡 Book flights on Tuesdays or Wednesdays for better prices.",
+    "💡 Download offline maps before travelling.",
+    "💡 Keep both digital and printed copies of important documents.",
+    "💡 Always carry a reusable water bottle.",
+    "💡 Try local food away from tourist hotspots.",
+    "💡 Keep a portable power bank with you.",
+    "💡 Inform your bank before international travel.",
+    "💡 Learn a few basic phrases of the local language.",
+    "💡 Save emergency numbers on your phone.",
+    "💡 Visit popular attractions early in the morning to avoid crowds.",
+  ];
+  const [loadingIndex, setLoadingIndex] = useState(0);
   const itineraryRef = useRef();
 
   useEffect(() => {
@@ -45,36 +80,86 @@ const AiPlanner = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGenerating(true);
+    setProgress(5);
+    setLoadingIndex(0);
+    setSeconds(0);
     window.scrollTo(0, document.body.scrollHeight);
 
-    const prompt = `Create a detailed travel itinerary for a trip to ${destination} from ${boardingCity}, starting on ${startDate} and returning on ${returnDate}, with a budget of ${budget} USD for ${totalMembers} travellers in total. ${
-      remarks
-        ? "Follow this remark for generating better results: " + remarks
-        : ""
-    } The itinerary should include:
-    Best Travel Options: Information on the most cost-effective and comfortable travel lis (flight, train, bus, car, etc.), including departure and return dates, airlines or transportation providers, timings and prices.
-    Accommodation: Recommendations for affordable and comfortable hotels, hostels, or Airbnb with their prices and amenities listed.
-    Transportation: Details on local transportation lis like metros, trains, buses, and taxis, including schedules, costs, and tips for navigating.
-    Tourist Attractions: A list of must-see tourist places, including entry fees, best times to visit, and any special tips.
-    Food: Suggestions for local foods to try, including popular restaurants, street food stalls, and specialty dishes, along with approximate prices.
-    Daily Itinerary: A day-by-day breakdown of activities, including time allocations for each activity, travel time between locations, and any special considerations.
-    Additional Tips: Any other relevant information such as local customs, weather considerations, packing tips, and safety advice.
-    Ensure that the total cost remains within the specified budget and that the itinerary is realistic and enjoyable.
-    Format the response in HTML. Use <strong> for bold text and <ul><li> for lists.`;
+    const prompt = `
+You are an expert travel planner.
 
+Generate a complete travel itinerary in VALID HTML.
+
+Use:
+
+<h2>
+<h3>
+<p>
+<ul>
+<li>
+<table>
+
+Do NOT use markdown.
+
+Destination: ${destination}
+
+Boarding City: ${boardingCity}
+
+Start Date: ${startDate}
+
+Return Date: ${returnDate}
+
+Budget: ${budget} USD
+
+Travellers: ${totalMembers}
+
+Remarks:
+${remarks}
+
+Include:
+
+- Transportation
+- Hotels
+- Local transport
+- Attractions
+- Food
+- Day-wise itinerary
+- Estimated cost breakdown
+- Tips
+
+Ensure total cost stays within budget.
+`;
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash", // updated to latest
-        contents: prompt,
+      const response = await fetch("/api/itinerary", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt,
+        }),
       });
 
-      setItinerary(response.text);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to generate itinerary.");
+      }
+
+      setProgress(100);
+      setItinerary(data.text);
+      setTimeout(() => {
+        itineraryRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 300);
     } catch (error) {
       console.error("Error generating itinerary:", error);
       Swal.fire(
         "Error",
         "Something went wrong while generating the itinerary.",
-        "error"
+        "error",
       );
     } finally {
       setGenerating(false);
@@ -96,20 +181,20 @@ const AiPlanner = () => {
         totalMembers,
         budget,
         remarks,
-        itinerary
+        itinerary,
       );
       if (response.data) {
         Swal.fire(
           "Itinerary Added Successfully!",
           "Taking You To Dashboard...",
-          "success"
+          "success",
         );
         router.push("/dashboard");
       } else {
         Swal.fire(
           "We Were Unable To Add Itinerary!",
           `${response.error}. Please Try Again...`,
-          "error"
+          "error",
         );
       }
     } catch (err) {
@@ -130,7 +215,7 @@ const AiPlanner = () => {
     Swal.fire(
       "Copied!",
       "Paste It Somewhere For Your Future Reference.",
-      "success"
+      "success",
     );
   };
 
@@ -146,6 +231,29 @@ const AiPlanner = () => {
     setUserName(localStorage.getItem("UserName"));
     setUserPhoto(localStorage.getItem("UserPhoto"));
   }, []);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!generating) {
+      setSeconds(0);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setSeconds((s) => s + 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [generating]);
+  useEffect(() => {
+    if (!generating) return;
+
+    const interval = setInterval(() => {
+      setLoadingIndex((prev) => (prev + 1) % loadingMessages.length);
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [generating]);
 
   return (
     <div>
@@ -162,6 +270,7 @@ const AiPlanner = () => {
                       Let's Start With Your Planned Destination.
                     </label>
                     <input
+                      disabled={generating}
                       type="text"
                       className="form-control"
                       placeholder="Please Enter Your Destination Here"
@@ -176,6 +285,7 @@ const AiPlanner = () => {
                       From Where Do You Want To Go?
                     </label>
                     <input
+                      disabled={generating}
                       type="text"
                       className="form-control"
                       placeholder="Please Enter Your Boarding City's Name Here"
@@ -190,6 +300,7 @@ const AiPlanner = () => {
                       Your Expected Journey Starting Date
                     </label>
                     <input
+                      disabled={generating}
                       type="date"
                       className="form-control"
                       value={startDate}
@@ -202,6 +313,7 @@ const AiPlanner = () => {
                       Your Expected Return Date
                     </label>
                     <input
+                      disabled={generating}
                       type="date"
                       className="form-control"
                       value={returnDate}
@@ -215,6 +327,7 @@ const AiPlanner = () => {
                       How Many Travellers Are Going Including You?
                     </label>
                     <input
+                      disabled={generating}
                       type="number"
                       className="form-control"
                       min={1}
@@ -232,6 +345,7 @@ const AiPlanner = () => {
                     <div className="input-group mb-3">
                       <span className="input-group-text">$</span>
                       <input
+                        disabled={generating}
                         type="number"
                         className="form-control"
                         value={budget}
@@ -247,6 +361,7 @@ const AiPlanner = () => {
                       Any Remarks
                     </label>
                     <textarea
+                      disabled={generating}
                       className="form-control"
                       placeholder="Include Some 5 Star Hotels."
                       value={remarks}
@@ -285,12 +400,93 @@ const AiPlanner = () => {
       {/* Result Section */}
       <div className="row">
         {generating && (
-          <>
-            <h5 className="text-center mt-2">
-              Grab A Coffee! We're Crafting Your Perfect Itinerary...
-            </h5>
-            <LoadingSkeleton />
-          </>
+          <div className="col-12 mt-5">
+            <div className="card shadow-lg border-0 rounded-4 p-4">
+              <div className="text-center">
+                <div className="spinner-border text-success mb-3" role="status">
+                  <span className="visually-hidden">Loading...</span>
+                </div>
+
+                <h3 className="fw-bold">🌍 Creating Your Dream Journey</h3>
+
+                <p className="text-muted mt-2">
+                  Our AI is carefully planning your perfect trip.
+                </p>
+                <p className="small text-secondary mt-2">
+                  Every itinerary is generated uniquely based on your
+                  destination, travel dates, budget and preferences. No two
+                  itineraries are exactly the same.
+                </p>
+              </div>
+
+              <div className="mt-4">
+                <h6 className="text-success fw-bold">
+                  {loadingMessages[loadingIndex]}
+                </h6>
+              </div>
+
+              <div className="progress mt-3" style={{ height: "12px" }}>
+                <div
+                  className="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                  style={{ width: `${progress}%` }}
+                >
+                  {progress < 25 && "Preparing..."}
+
+                  {progress >= 25 && progress < 50 && "Searching..."}
+
+                  {progress >= 50 && progress < 75 && "Planning..."}
+
+                  {progress >= 75 && progress < 95 && "Finalizing..."}
+
+                  {progress >= 95 && "Almost Ready..."}
+                </div>
+              </div>
+              <div className="mt-4">
+                <h6 className="fw-bold mb-3">AI Progress</h6>
+
+                <ul className="list-group">
+                  <li className="list-group-item">
+                    {loadingIndex >= 0 ? "✅" : "⏳"} Understanding your request
+                  </li>
+
+                  <li className="list-group-item">
+                    {loadingIndex >= 2 ? "✅" : "⏳"} Finding attractions
+                  </li>
+
+                  <li className="list-group-item">
+                    {loadingIndex >= 4 ? "✅" : "⏳"} Searching hotels
+                  </li>
+
+                  <li className="list-group-item">
+                    {loadingIndex >= 6 ? "✅" : "⏳"} Planning day-wise schedule
+                  </li>
+
+                  <li className="list-group-item">
+                    {loadingIndex >= 8 ? "✅" : "⏳"} Calculating travel costs
+                  </li>
+
+                  <li className="list-group-item">
+                    {loadingIndex >= 10 ? "✅" : "⏳"} Finalizing itinerary
+                  </li>
+                </ul>
+              </div>
+
+              <div className="d-flex justify-content-between mt-3">
+                <small className="text-muted">⏱ Elapsed: {seconds}s</small>
+
+                <small className="text-success">AI Working...</small>
+              </div>
+
+              <div className="alert alert-info mt-4 rounded-4">
+                <strong>💡 Travel Tip</strong>
+
+                <br />
+
+                {travelTips[loadingIndex % travelTips.length]}
+              </div>
+              <LoadingSkeleton />
+            </div>
+          </div>
         )}
         {itinerary && !generating && (
           <>
