@@ -25,13 +25,22 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
-  const fetchUserSession = async () => {
-    onAuthStateChanged(auth, (user) => {
+  const fetchUserSession = () => {
+    return onAuthStateChanged(auth, (user) => {
       if (user) {
-        setUserName(user?.displayName);
-        setUserEmail(user?.email);
-        setUserPhoto(user?.photoURL);
+        const name = user?.displayName || "";
+        const email = user?.email || "";
+        const photo = user?.photoURL || "";
+        setUserName(name);
+        setUserEmail(email);
+        setUserPhoto(photo);
         setSignInState(true);
+        // This also runs when Google sends the user back after a redirect.
+        // Keeping this here means popup and redirect sign-ins behave the same.
+        localStorage.setItem("Session", "Signed In");
+        localStorage.setItem("UserName", name);
+        localStorage.setItem("UserEmail", email);
+        localStorage.setItem("UserPhoto", photo);
       } else if (!user && pathname.includes("dashboard")) {
         localStorage.removeItem("Session");
         localStorage.removeItem("UserName");
@@ -124,7 +133,7 @@ const Navbar = () => {
   };
 
   useEffect(() => {
-    fetchUserSession();
+    const unsubscribe = fetchUserSession();
 
     const handleScroll = () => {
       if (window.scrollY > 15) {
@@ -136,6 +145,7 @@ const Navbar = () => {
 
     window.addEventListener("scroll", handleScroll);
     return () => {
+      unsubscribe();
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);

@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import GoToTop from "@/components/GoToTop";
 
 const AiPlanner = () => {
+  const PLANNER_DRAFT_KEY = "aiPlannerDraft";
   const router = useRouter();
   const [destination, setDestination] = useState("");
   const [boardingCity, setBoardingCity] = useState("");
@@ -70,6 +71,59 @@ const AiPlanner = () => {
   ];
   const [loadingIndex, setLoadingIndex] = useState(0);
   const itineraryRef = useRef();
+  const [isDraftRestored, setIsDraftRestored] = useState(false);
+
+  // Google redirect sign-in reloads the page. Restore the user's work before
+  // they were sent away so the planner does not start over on their return.
+  useEffect(() => {
+    try {
+      const savedDraft = localStorage.getItem(PLANNER_DRAFT_KEY);
+      if (savedDraft) {
+        const draft = JSON.parse(savedDraft);
+        setDestination(draft.destination || "");
+        setBoardingCity(draft.boardingCity || "");
+        setStartDate(draft.startDate || "");
+        setReturnDate(draft.returnDate || "");
+        setBudget(draft.budget || "");
+        setTotalMembers(draft.totalMembers || "");
+        setRemarks(draft.remarks || "");
+        setItinerary(draft.itinerary || "");
+      }
+    } catch (error) {
+      console.warn("Could not restore the saved planner draft:", error);
+    } finally {
+      setIsDraftRestored(true);
+    }
+  }, []);
+
+  // Persist each update immediately instead of waiting for form submission.
+  useEffect(() => {
+    if (!isDraftRestored) return;
+
+    localStorage.setItem(
+      PLANNER_DRAFT_KEY,
+      JSON.stringify({
+        destination,
+        boardingCity,
+        startDate,
+        returnDate,
+        budget,
+        totalMembers,
+        remarks,
+        itinerary,
+      }),
+    );
+  }, [
+    destination,
+    boardingCity,
+    startDate,
+    returnDate,
+    budget,
+    totalMembers,
+    remarks,
+    itinerary,
+    isDraftRestored,
+  ]);
 
   useEffect(() => {
     document.title = "AI Planner | Bit Travellers";
