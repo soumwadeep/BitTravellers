@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import {
   signInWithPopup,
+  signInWithRedirect,
   GoogleAuthProvider,
   onAuthStateChanged,
 } from "firebase/auth";
@@ -22,6 +23,7 @@ const Navbar = () => {
   const [userEmail, setUserEmail] = useState("");
   const [userPhoto, setUserPhoto] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   const fetchUserSession = async () => {
     onAuthStateChanged(auth, (user) => {
@@ -48,25 +50,56 @@ const Navbar = () => {
 
   const handleSignIn = async (e) => {
     e.preventDefault();
+    if (isSigningIn) return;
+
+    setIsSigningIn(true);
     const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider)
-      .then((result) => {
-        const credential = GoogleAuthProvider.credentialFromResult(result);
-        const token = credential.accessToken;
-        const user = result.user;
-        setUserName(user?.displayName);
-        setUserPhoto(user?.photoURL);
-        setUserEmail(user?.email);
-        setSignInState(true);
-        localStorage.setItem("Session", "Signed In");
-        localStorage.setItem("UserName", user?.displayName);
-        localStorage.setItem("UserEmail", user?.email);
-        localStorage.setItem("UserPhoto", user?.photoURL);
-      })
-      .catch((error) => {
-        const errorMessage = error.message;
-        Swal.fire("Sign In Failed!", `${errorMessage}`, "error");
-      });
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    try {
+      // OAuth popups are not supported in installed PWAs and can also be
+      // blocked by browser privacy settings. Redirects work in both cases.
+      const isStandalonePwa = window.matchMedia(
+        "(display-mode: standalone)"
+      ).matches;
+
+      if (isStandalonePwa) {
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      setUserName(user?.displayName || "");
+      setUserPhoto(user?.photoURL || "");
+      setUserEmail(user?.email || "");
+      setSignInState(true);
+      localStorage.setItem("Session", "Signed In");
+      localStorage.setItem("UserName", user?.displayName || "");
+      localStorage.setItem("UserEmail", user?.email || "");
+      localStorage.setItem("UserPhoto", user?.photoURL || "");
+    } catch (error) {
+      if (error.code === "auth/popup-blocked") {
+        try {
+          await signInWithRedirect(auth, provider);
+          return;
+        } catch (redirectError) {
+          Swal.fire(
+            "Sign In Failed!",
+            redirectError.message || "Unable to start Google sign-in.",
+            "error"
+          );
+        }
+      } else {
+        Swal.fire(
+          "Sign In Failed!",
+          error.message || "Unable to sign in with Google.",
+          "error"
+        );
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -174,8 +207,13 @@ const Navbar = () => {
           </>
         ) : (
           <li className="nav-item">
-            <button className="btn btn-outline-success" onClick={handleSignIn}>
-              <Image src={gLogo} className="gLogo" alt="Google Logo" /> Sign In
+            <button
+              className="btn btn-outline-success"
+              onClick={handleSignIn}
+              disabled={isSigningIn}
+            >
+              <Image src={gLogo} className="gLogo" alt="Google Logo" />{" "}
+              {isSigningIn ? "Signing In..." : "Sign In"}
             </button>
           </li>
         )}

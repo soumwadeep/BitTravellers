@@ -2,8 +2,12 @@ import OpenAI from "openai";
 import { NextResponse } from "next/server";
 
 const ai = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
+  apiKey: process.env.OMNIROUTE_API_KEY,
+  baseURL: process.env.OMNIROUTE_API_URL || "https://omni.soumwadeepguha.com/v1",
+  // Omniroute's Cloudflare rule rejects the OpenAI SDK's default user agent.
+  defaultHeaders: {
+    "User-Agent": "BitTravellers/1.0",
+  },
 });
 
 export async function POST(request) {
@@ -12,10 +16,14 @@ export async function POST(request) {
   try {
     const { prompt } = await request.json();
 
-    console.log("Calling OpenRouter...");
+    if (!process.env.OMNIROUTE_API_KEY) {
+      throw new Error("The Omniroute API key has not been configured.");
+    }
+
+    console.log("Calling Omniroute...");
 
     const completion = await ai.chat.completions.create({
-      model: process.env.AI_MODEL || "moonshotai/kimi-k2:free",
+      model: process.env.AI_MODEL || "auto/best-chat",
       messages: [
         {
           role: "user",
@@ -24,7 +32,7 @@ export async function POST(request) {
       ],
     });
 
-    console.log("OpenRouter replied");
+    console.log("Omniroute replied");
 
     return NextResponse.json({
       text: completion.choices[0].message.content,
@@ -32,6 +40,14 @@ export async function POST(request) {
   } catch (err) {
     console.error(err);
 
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const isGatewayBlocked = err.status === 403;
+    return NextResponse.json(
+      {
+        error: isGatewayBlocked
+          ? "Omniroute rejected the request. Please try again shortly."
+          : err.message,
+      },
+      { status: isGatewayBlocked ? 502 : 500 }
+    );
   }
 }
